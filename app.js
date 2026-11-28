@@ -81,11 +81,15 @@ const App = (() => {
       el.innerHTML = `<span class="lab">次のレース　${esc(nx.jname)}${nx.rn}R ${esc(nx.post)}発走</span>
         <span class="cd ${ms < 300000 ? "hot" : ""}"><small>馬券締切まで あと</small>${left(ms)}</span>`;
     }
-    const rc = $("rclose");                              // 表示中のレースの締切
+    const rc = $("rclose"), hc = $("hclose");            // 表示中のレースの締切（PCは時計の横 hclose にも出す 11/29）
+    if (hc) hc.innerHTML = "";
     if (rc && D) {
       const r = D.races.find(x => x.key === rc.dataset.k), c = r && closeDate(r);
-      if (c) { const ms = c - n; rc.className = "rclose " + (ms <= 0 ? "done" : ms < 300000 ? "hot" : "");
-        rc.innerHTML = ms > 0 ? `締切 ${hhmm(c)}　<b>あと ${left(ms)}</b>` : `締切 ${hhmm(c)}　<b>タイムアップ</b>`; }
+      if (c) { const ms = c - n, st = ms <= 0 ? "done" : ms < 300000 ? "hot" : "";
+        rc.className = "rclose " + st;
+        rc.innerHTML = ms > 0 ? `締切 ${hhmm(c)}　<b>あと ${left(ms)}</b>` : `締切 ${hhmm(c)}　<b>タイムアップ</b>`;
+        if (hc) { hc.className = "hclose " + st;
+          hc.innerHTML = `<span>${esc(r.jname)}${r.rn}R 締切 ${hhmm(c)}</span><b>${ms > 0 ? "あと " + left(ms) : "タイムアップ"}</b>`; } }
     }
   }
   async function load() {
@@ -99,7 +103,7 @@ const App = (() => {
   function horseLine(h, r) {
     return `<div class="pick"><div class="mk">${esc(h.mark)}</div>${wk(h.waku)}${h.uma}</span>
       <div class="nm">${esc(h.name)}<small>平均${h.avg.toFixed(1)}着${h.jockey ? "・" + esc(h.jockey) : ""}</small></div>
-      <div class="pr">勝率 <b>${pct(h.p1)}</b><br>3着内 ${pct(h.p3, 0)}
+      <div class="pr">勝率 <b>${pct(h.p1)}</b><br>3着内 ${pct(h.p3, 0)}<br><span class="od">単勝 ${(h.odds_f ?? h.odds) ? "<b>" + (h.odds_f ?? h.odds).toFixed(1) + "</b>倍" : "—"}</span>
       <div class="bar"><i style="width:${Math.min(100, h.p3 * 100)}%"></i></div></div></div>`;
   }
   function betBlock(b, res) {

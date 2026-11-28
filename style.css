@@ -178,3 +178,17 @@ table.pt.h td.l small{font-size:10.5px}
 table.pt td small{font-size:10.5px}
 .tog .btn{padding:6px 11px;font-size:13px}@media (min-width:1000px){.tog .btn{font-size:15px;padding:7px 14px}}
 .gchip{display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-weight:800;padding:0 5px}
+/* ---- 11/29: 表示中のレースの締切を時計の横に（PCだけ）・推奨馬の単勝オッズ ---- */
+.hclose{display:none}
+.pr .od{color:var(--muted)}.pr .od b{font-size:inherit;color:var(--ink)}
+@media (min-width:1000px){
+  .top .now .cwrap{grid-column:2;grid-row:1;position:relative}
+  .top .now .cwrap .clock{text-align:center}
+  .hclose{display:block;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:22px;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+  .hclose:empty{display:none}
+  .hclose span{display:block;font-size:14px;color:var(--muted)}
+  .hclose b{display:block;font-size:30px;color:var(--accent)}
+  .hclose.hot b,.hclose.done b{color:var(--warn)}
+  main .rclose{display:none}
+  .pr .od{font-size:14px}.pr .od b{font-size:17px}
+}
