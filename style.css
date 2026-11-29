@@ -192,3 +192,5 @@ table.pt td small{font-size:10.5px}
   main .rclose{display:none}
   .pr .od{font-size:14px}.pr .od b{font-size:17px}
 }
+/* 11/29: PCで時計の横に締切が出ているときは、右の「次のレース」の締切を出さない（重複のため） */
+@media (min-width:1000px){ .top:has(#hclose:not(:empty)) .next{visibility:hidden} }
