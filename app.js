@@ -281,7 +281,7 @@ const App = (() => {
       <section class="card"><h2>買い方ごと</h2><div class="scroll"><table class="pt"><thead><tr><th class="l">買い方</th><th>R</th><th>的中</th><th>投資</th><th>払戻</th><th>収支</th><th>回収率</th><th>過去</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="muted">「過去」は${ev ? "2026年1/4〜10/18（2,480R）" : "2026年1/4〜11/23（2,754R）"}のシミュレーションでの回収率。</p></section>
       ${(() => { const z = [0, 1, 2, 3, 4].map(() => [0, 0, 0]); done.forEach(r => ((ev ? r.result.ev_top5_fin : r.result.top5_fin) || []).forEach((f, i) => { if (f >= 1 && f <= 3) z[i][f - 1]++; })); return t5Card(z, done.length, `上位5頭着順${ev ? "（期待値順）" : ""}　${md(D.date)}`); })()}
-      ${payCard(rr)}
+      ${payCard(rr, true)}
       <div id="hist"></div>`;
     bindTabs(); histRender();
   }
@@ -290,8 +290,8 @@ const App = (() => {
     const same = v[8] != null && v[8] === v[3] ? '<small class="muted">同</small>' : "";
     return `<tr><td class="l">${esc(v[0])}${v[1]}R</td><td>${esc(v[2])}</td><td>${v[3] != null ? v[3] : "—"}${same}</td><td>${v[4] ? v[4] + "着" : "—"}</td><td>${v[5] ? v[5] + "人気" : "—"}</td><td>${v[6] ? (+v[6]).toFixed(1) : "—"}</td>${(v[7] || []).map(x => `<td class="${x > 0 ? "plus" : "muted"}">${x > 0 ? x.toLocaleString() : "·"}</td>`).join("")}</tr>`;
   }
-  function payCard(rows) {
-    return `<section class="card"><h2>レースごとの払戻（円）${EVM() ? "（期待値）" : ""}</h2><div class="scroll"><table class="pt h"><thead><tr><th class="l">レース</th><th>等級</th><th>${EVM() ? "期待値◎" : "◎"}</th><th>着順</th><th>人気</th><th>オッズ</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>⑥</th></tr></thead><tbody>${rows || `<tr><td class="l muted" colspan="12">${EVM() ? "この日は期待値の記録がありません（過去は1/4〜10/18、実戦は11/28から）" : "まだ結果がありません"}</td></tr>`}</tbody></table></div>
+  function payCard(rows, live) {
+    return `<section class="card"><h2>レースごとの払戻（円）${EVM() ? "（期待値）" : ""}</h2><div class="scroll"><table class="pt h"><thead><tr><th class="l">レース</th><th>等級</th><th>${EVM() ? "期待値◎" : "◎"}</th><th>着順</th><th>人気</th><th>オッズ</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>⑥</th></tr></thead><tbody>${rows || `<tr><td class="l muted" colspan="12">${live || !EVM() ? "まだ結果がありません" : "この日は期待値の記録がありません（過去は1/4〜10/18、実戦は11/28から）"}</td></tr>`}</tbody></table></div>
       ${EVM() ? `<p class="muted">「同」はランキングの◎と同じ馬。</p>` : ""}</section>`;
   }
   // ---------------- 期待値順（シミュ上位5頭を 勝率×単勝オッズ で並べ替え・2026-11-29〜）。④〜⑥のBOXは現行と同じなので①〜③だけ出す
