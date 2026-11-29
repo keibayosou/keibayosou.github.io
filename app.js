@@ -97,7 +97,7 @@ const App = (() => {
     let day = forcedDay;
     if (!day) { const L = await (await fetch("data/latest.json" + bust)).json(); day = L.date; App.days = L.days; }
     D = await (await fetch(`data/${day}.json` + bust)).json();
-    $("upd").textContent = `データ更新 ${D.updated}`;
+    $("upd").textContent = `データ更新 ${D.updated}（${hhmm(new Date())} に確認・1分ごとに自動で読み直し）`;
   }
   const wk = (w) => `<span class="wk w${w || 0}">`;
   function horseLine(h, r) {
@@ -200,7 +200,20 @@ const App = (() => {
     $("main").innerHTML = raceCard(r);
     tick();
   }
+  // ---------------- 画面そのもの（app.js・style.css）が新しくなったら自動で読み込み直す（付けっぱなし用 11/29）
+  function watchVersion() {
+    const m = (document.querySelector('script[src*="app.js"]') || {}).src?.match(/v=(\w+)/), cur = m && m[1];
+    if (!cur) return;
+    setInterval(async () => {
+      try {
+        const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text();
+        const v = (t.match(/app\.js\?v=(\w+)/) || [])[1];
+        if (v && v !== cur) location.reload();
+      } catch (e) { }
+    }, 5 * 60000);
+  }
   async function page() {
+    watchVersion();
     const q = new URLSearchParams(location.search); forcedDay = q.get("d");
     setInterval(tick, 1000);
     if ($("bell")) { $("bell").onclick = Bell.toggle; Bell.btn(); }
@@ -360,6 +373,7 @@ const App = (() => {
     histRender();
   }
   async function shushi() {
+    watchVersion();
     setInterval(tick, 1000);
     await loadHist();
     try { await load(); } catch (e) { $("main").innerHTML = `<p class="pad muted">データを読めませんでした。</p>`; return; }
