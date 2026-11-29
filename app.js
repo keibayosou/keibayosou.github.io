@@ -113,15 +113,18 @@ const App = (() => {
       <div class="pr">期待値 <b class="${ev >= 1 ? "plus" : ""}">${ev.toFixed(2)}</b><br>勝率 ${pct(h.p1)}<br><span class="od">単勝 <b>${h.odds.toFixed(1)}</b>倍</span>
       <div class="bar"><i style="width:${Math.min(100, ev * 50)}%"></i></div></div></div>`;
   }
-  function evCard(r) {
+  function evCard(r) {             // 期待値順の上位5頭（推奨馬のすぐ下）
     if (!r.ev) return `<section class="card"><h2>期待値順の上位5頭（勝率×単勝オッズ）</h2><p class="muted" style="margin:0">単勝オッズが出てから表示します（当日朝から・発走30分前に確定）。</p></section>`;
     const hs = r.ev.order.map(u => r.horses.find(h => h.uma === u)).filter(Boolean);
     const same = r.ev.order[0] === r.horses[0].uma;
     return `<section class="card"><h2>期待値順の上位5頭（勝率×単勝オッズ）</h2>
       <p class="muted" style="margin:0 0 6px">上の5頭を、期待値（シミュの勝率×単勝オッズ${r.ev.at ? "・" + esc(r.ev.at) + "時点" : ""}）の大きい順に並べ替えたもの。期待値1.00＝払戻の見込みが買った額と同じ。${same ? "今回は◎が同じ馬です。" : ""}</p>
-      ${hs.map((h, i) => evLine(h, i, r)).join("")}</section>
-      <section class="card"><h2>期待値順の買い目（各2,000円）</h2>${r.ev.bets.slice(0, 3).map(b => betBlock(b, r.result, true)).join("")}
-      <p class="muted" style="margin:6px 0 0">④〜⑥のBOXは同じ5頭なので、上の買い目と同じです。過去の回収率は2026年1/4〜10/18（30分前のオッズで並べ替え）。</p></section>`;
+      ${hs.map((h, i) => evLine(h, i, r)).join("")}</section>`;
+  }
+  function evBetsCard(r) {         // 期待値順の買い目①〜⑥（おすすめの買い目のすぐ下）
+    if (!r.ev) return "";
+    return `<section class="card"><h2>期待値順の買い目（各2,000円）</h2>${r.ev.bets.map(b => betBlock(b, r.result, true)).join("")}
+      <p class="muted" style="margin:6px 0 0">④〜⑥のBOXは同じ5頭なので、おすすめの買い目と同じ馬券です。過去の回収率は2026年1/4〜10/18（30分前のオッズで並べ替え）。</p></section>`;
   }
   function betBlock(b, res, evMode) {
     const hitSet = new Set();
@@ -169,8 +172,9 @@ const App = (() => {
     </section>
     ${resHtml}
     <section class="card"><h2>推奨馬（シミュレーションの上位5頭）</h2>${top5}</section>
-    <section class="card"><h2>おすすめの買い目（各2,000円）</h2>${r.bets.map(b => betBlock(b, res)).join("")}</section>
     ${evCard(r)}
+    <section class="card"><h2>おすすめの買い目（各2,000円）</h2>${r.bets.map(b => betBlock(b, res)).join("")}</section>
+    ${evBetsCard(r)}
     </div><div class="colR">
     <section class="card"><h2>◎ ${r.horses[0].uma} ${esc(r.horses[0].name)} を推す根拠</h2><ul class="why">${why}</ul></section>
     <section class="card"><h2>確率一覧（1万回のシミュレーション）</h2><div class="scroll"><table class="pt">
