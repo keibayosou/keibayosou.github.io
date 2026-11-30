@@ -205,3 +205,7 @@ table.pt td small{font-size:10.5px}
 .res .rmk{color:var(--accent);font-weight:800;font-size:17px;margin-left:-2px}
 .res .rsum{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .res .rsum.on{color:var(--accent);border-color:var(--accent);font-weight:700}
+
+/* 2026-12-01 距離帯・同じコースの実績（推奨馬の名前の下） */
+.nm small.rec{white-space:normal;overflow:visible;text-overflow:clip;font-size:11px}
+.nm small.rec .nw{white-space:nowrap;display:inline-block}

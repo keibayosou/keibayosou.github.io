@@ -100,13 +100,18 @@ const App = (() => {
     $("upd").textContent = `データ更新 ${D.updated}（${hhmm(new Date())} に確認・1分ごとに自動で読み直し）`;
   }
   const wk = (w) => `<span class="wk w${w || 0}">`;
+  function recLine(h, r) {          // 2026-12-01 馬自身の距離帯（同じ芝ダ±200m）・同じコースの実績（シミュに入れている事実）
+    if (!h.bd) return "";
+    const f = (a) => `<span class="nw">${a[0] ? `${a[0]}走 3着内${a[1]}回` : "初めて"}</span>`;
+    return `<small class="rec">${esc(r.surf)}${r.dist - 200}〜${r.dist + 200}m：${f(h.bd)}</small><small class="rec">同じコース：${f(h.cr)}</small>`;
+  }
   function horseLine(h, r) {
     // 期待値（勝率×単勝オッズ）と期待値順の順位（2026-11-30: 期待値の欄をここにまとめた）
     const ei = r.ev ? r.ev.order.indexOf(h.uma) : -1;
     const ev = ei >= 0 && h.odds ? h.p1 * h.odds : null;
     const evTxt = ev == null ? "" : `<span class="evl${ei === 0 ? " evtop" : ""}">期待値 <b class="${ev >= 1 ? "plus" : ""}">${ev.toFixed(2)}</b>・${ei + 1}位</span><br>`;
     return `<div class="pick"><div class="mk">${esc(h.mark)}</div>${wk(h.waku)}${h.uma}</span>
-      <div class="nm">${esc(h.name)}<small>平均${h.avg.toFixed(1)}着${h.jockey ? "・" + esc(h.jockey) : ""}</small></div>
+      <div class="nm">${esc(h.name)}<small>平均${h.avg.toFixed(1)}着${h.jockey ? "・" + esc(h.jockey) : ""}</small>${recLine(h, r)}</div>
       <div class="pr">勝率 <b>${pct(h.p1)}</b><br>3着内 ${pct(h.p3, 0)}<br>${evTxt}<span class="od">単勝 ${(h.odds_f ?? h.odds) ? "<b>" + (h.odds_f ?? h.odds).toFixed(1) + "</b>倍" : "—"}</span>
       <div class="bar"><i style="width:${Math.min(100, h.p3 * 100)}%"></i></div></div></div>`;
   }
