@@ -101,9 +101,13 @@ const App = (() => {
   }
   const wk = (w) => `<span class="wk w${w || 0}">`;
   function horseLine(h, r) {
+    // 期待値（勝率×単勝オッズ）と期待値順の順位（2026-11-30: 期待値の欄をここにまとめた）
+    const ei = r.ev ? r.ev.order.indexOf(h.uma) : -1;
+    const ev = ei >= 0 && h.odds ? h.p1 * h.odds : null;
+    const evTxt = ev == null ? "" : `<br><span class="evl${ei === 0 ? " evtop" : ""}">期待値 <b class="${ev >= 1 ? "plus" : ""}">${ev.toFixed(2)}</b>・${ei + 1}位</span>`;
     return `<div class="pick"><div class="mk">${esc(h.mark)}</div>${wk(h.waku)}${h.uma}</span>
       <div class="nm">${esc(h.name)}<small>平均${h.avg.toFixed(1)}着${h.jockey ? "・" + esc(h.jockey) : ""}</small></div>
-      <div class="pr">勝率 <b>${pct(h.p1)}</b><br>3着内 ${pct(h.p3, 0)}<br><span class="od">単勝 ${(h.odds_f ?? h.odds) ? "<b>" + (h.odds_f ?? h.odds).toFixed(1) + "</b>倍" : "—"}</span>
+      <div class="pr">勝率 <b>${pct(h.p1)}</b><br>3着内 ${pct(h.p3, 0)}<br><span class="od">単勝 ${(h.odds_f ?? h.odds) ? "<b>" + (h.odds_f ?? h.odds).toFixed(1) + "</b>倍" : "—"}</span>${evTxt}
       <div class="bar"><i style="width:${Math.min(100, h.p3 * 100)}%"></i></div></div></div>`;
   }
   function evLine(h, i, r) {      // 期待値順の1頭（勝率×単勝オッズ）
@@ -171,8 +175,7 @@ const App = (() => {
       <div class="grade g${esc(r.grade)}"><span>自信</span><b>${esc(r.grade)}</b><span>${GTXT[r.grade] || ""}</span></div></div>
     </section>
     ${resHtml}
-    <section class="card"><h2>推奨馬（シミュレーションの上位5頭）</h2>${top5}</section>
-    ${evCard(r)}
+    <section class="card"><h2>推奨馬（シミュレーションの上位5頭）</h2>${r.ev ? `<p class="muted" style="margin:0 0 6px">期待値＝勝率×単勝オッズ${r.ev.at ? "（" + esc(r.ev.at) + "時点）" : ""}。1.00で払戻の見込みが買った額と同じ。右の「1位」が5頭の中で期待値が一番大きい馬（期待値◎）で、下の「期待値順の買い目」の軸です。</p>` : ""}${top5}</section>
     <section class="card"><h2>おすすめの買い目（各2,000円）</h2>${r.bets.map(b => betBlock(b, res)).join("")}</section>
     ${evBetsCard(r)}
     </div><div class="colR">

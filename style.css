@@ -194,3 +194,7 @@ table.pt td small{font-size:10.5px}
 }
 /* 11/29: PCで時計の横に締切が出ているときは、右の「次のレース」の締切を出さない（重複のため） */
 @media (min-width:1000px){ .top:has(#hclose:not(:empty)) .next{visibility:hidden} }
+
+/* 推奨馬の期待値（2026-11-30） */
+.pr .evl{color:var(--muted)}.pr .evl b{font-size:inherit;color:var(--ink)}.pr .evl b.plus{color:var(--accent)}
+.pr .evl.evtop{color:var(--accent);font-weight:700}
