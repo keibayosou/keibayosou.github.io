@@ -156,8 +156,9 @@ const App = (() => {
     const notes = (r.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("");
     const top5 = r.horses.slice(0, 5).map(h => horseLine(h, r)).join("");
     const res = r.result;
-    const resHtml = res ? `<section class="card"><h2>結果</h2><div class="res">${res.order.map((u, i) => `<span class="o">${i + 1}着</span>${wk((r.horses.find(h => h.uma === u) || {}).waku)}${u}</span>`).join("")}
-       <span class="o">◎は${res.hon_fin ? res.hon_fin + "着" : "—"}</span>${r.ev && r.ev.order[0] !== r.horses[0].uma ? `<span class="o">期待値◎${r.ev.order[0]}番は${res.ev_hon_fin ? res.ev_hon_fin + "着" : "—"}</span>` : ""}</div>
+    const resHtml = res ? `<section class="card"><h2>結果</h2><div class="res">${res.order.map((u, i) => { const h = r.horses.find(x => x.uma === u) || {}; const pk = h.srk <= 5;   // 推奨馬（上位5頭）なら印をつけて目立たせる（2026-11-30）
+         return `<span class="o">${i + 1}着</span><span class="rh${pk ? " pk" : ""}">${wk(h.waku)}${u}</span></span>${pk ? `<span class="rmk">${esc(h.mark)}</span>` : ""}`; }).join("")}
+       <span class="o">◎は${res.hon_fin ? res.hon_fin + "着" : "—"}</span>${(() => { const n = res.order.filter(u => (r.horses.find(x => x.uma === u) || {}).srk <= 5).length; return `<span class="rsum${n ? " on" : ""}">推奨馬から3着内 ${n}頭</span>`; })()}${r.ev && r.ev.order[0] !== r.horses[0].uma ? `<span class="o">期待値◎${r.ev.order[0]}番は${res.ev_hon_fin ? res.ev_hon_fin + "着" : "—"}</span>` : ""}</div>
        <div class="muted" style="margin-top:6px">単勝 ${res.tan.map(([k, v]) => k.join("") + "番 " + yen(v)).join("・")}　馬連 ${res.umaren.map(([k, v]) => k.join("-") + " " + yen(v)).join("・")}　三連複 ${res.sanrenpuku.map(([k, v]) => k.join("-") + " " + yen(v)).join("・")}　三連単 ${(res.sanrentan || []).map(([k, v]) => k.join("→") + " " + yen(v)).join("・")}</div></section>` : "";
     const rows = r.horses.map(h => `<tr class="${h.srk <= 5 ? "top5" : ""}"><td>${h.srk}</td><td class="l">${esc(h.mark)}</td><td>${wk(h.waku)}${h.uma}</span></td>
         <td class="nmc">${esc(h.name)}</td><td>${pct(h.p1)}</td><td>${pct(h.p2, 0)}</td><td>${pct(h.p3, 0)}</td><td>${h.avg.toFixed(1)}</td><td>${(h.odds_f ?? h.odds) ? (h.odds_f ?? h.odds).toFixed(1) : "—"}</td><td>${h.odds ? (h.p1 * h.odds).toFixed(2) : "—"}</td></tr>`).join("");

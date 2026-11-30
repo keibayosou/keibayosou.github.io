@@ -198,3 +198,10 @@ table.pt td small{font-size:10.5px}
 /* 推奨馬の期待値（2026-11-30） */
 .pr .evl{color:var(--muted)}.pr .evl b{font-size:inherit;color:var(--ink)}.pr .evl b.plus{color:var(--accent)}
 .pr .evl.evtop{color:var(--accent);font-weight:700}
+
+/* 結果: 推奨馬（上位5頭）が3着内に入ったら印つきで目立たせる（2026-11-30） */
+.res .rh{display:inline-flex;align-items:center;border-radius:8px;padding:2px}
+.res .rh.pk{background:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.res .rmk{color:var(--accent);font-weight:800;font-size:17px;margin-left:-2px}
+.res .rsum{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.res .rsum.on{color:var(--accent);border-color:var(--accent);font-weight:700}
