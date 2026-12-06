@@ -20,6 +20,7 @@ const App = (() => {
     return h ? `${h}時間${String(m).padStart(2, "0")}分` : m ? `${m}分${String(s).padStart(2, "0")}秒` : `${s}秒`;
   }
   // ---------------- 締切ベル（締切の1分前に鳴らす。ON/OFFはこの端末だけに記憶）
+  const WEB_BELL = false;                                  // true に戻せばWEBのベルが復活
   const Bell = (() => {
     let on = false, ctx = null; const rung = new Set();
     try { on = localStorage.getItem("bell") === "1"; } catch (e) { }
@@ -54,6 +55,7 @@ const App = (() => {
     window.addEventListener("storage", e => { if (e.key === "bell") sync(); });
     function check(now) {         // 締切の1分前を過ぎたレースで、まだ鳴らしていないものがあれば鳴らす
       sync();
+      if (!WEB_BELL) return;                               // 2026-12-06 ユーザー「予想の窓の方のベル音は消して」→ベルはPC(bell_only.py)だけ
       if (!on || !D || !$("bell")) return;                 // ベルのボタンがあるページ（予想）だけで鳴らす
       for (const r of D.races) {
         const c = closeDate(r); if (!c) continue;
@@ -247,7 +249,7 @@ const App = (() => {
     watchVersion();
     const q = new URLSearchParams(location.search); forcedDay = q.get("d");
     setInterval(tick, 1000);
-    if ($("bell")) { $("bell").onclick = Bell.toggle; Bell.btn(); }
+    if ($("bell")) { if (!WEB_BELL) $("bell").style.display = "none"; else { $("bell").onclick = Bell.toggle; Bell.btn(); } }
     try { await load(); } catch (e) { $("main").innerHTML = `<p class="pad muted">データを読めませんでした。</p>`; return; }
     tick(); render();
     setInterval(async () => { try { await load(); render(); } catch (e) { } }, 60000);
