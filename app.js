@@ -398,7 +398,7 @@ const App = (() => {
         <div><span>6つ合計の収支</span><b class="${R - C >= 0 ? "plus" : "minus"}">${sign(R - C)}円</b></div><div><span>6つ合計の回収率</span><b>${(R / C * 100).toFixed(1)}%</b></div></div>
         <div class="scroll" style="margin-top:10px"><table class="pt"><thead><tr><th class="l">買い方</th><th>的中率</th><th>投資</th><th>払戻</th><th>収支</th><th>回収率</th></tr></thead><tbody>${yr}</tbody></table></div>
         <p class="muted">金額は円（万＝1万円）。② ◎-2〜5位（4点×500円）　③ ◎-2〜5位（6点×300円＝1,800円）　④⑤ 1〜5位のBOX（10点×200円）　⑥ 1〜5位のBOX（60点×100円＝6,000円）</p>
-        <p class="muted">${live.length ? `実戦は${md(live[0].d)}から。それより前は` : ""}過去のシミュレーション（予想の作り方は本番と同じ・朝の情報まで）を、実際の払戻で計算したもの。新馬戦・障害は含みません。${ev ? "期待値は30分前のオッズが残っている日だけ（10/24〜11/23は入っていません）。" : ""}</p></section>
+        <p class="muted">${live.length ? `実戦は${md(live[0].d)}から。それより前は` : ""}過去のシミュレーション（予想の作り方は本番と同じ・朝の情報まで）を、実際の払戻で計算したもの。新馬戦・障害は含みません。${ev ? "期待値は30分前のオッズが残っているレースだけ（10/24〜11/23は当日の30分前予想に残っていたオッズ）。" : ""}</p></section>
       ${ev ? evCum() : ""}
       ${ev ? t5Card(Y.t5, Y.n, "上位5頭着順（期待値順）　2026年の通算") : (() => { const [z, n] = sumT5(H.days); return t5Card(z, n, "上位5頭着順　2026年の通算"); })()}
       ${(H.grades || []).length ? `<section class="card"><h2>自信の等級（A〜E）2026年の通算</h2>${tog}<div class="scroll"><table class="pt h"><thead>${headN.replace("{L}", "等級")}</thead><tbody>${H.grades.map(v => `<tr><td class="l"><span class="gchip g${esc(v.v)}">${esc(v.v)}</span> <small class="muted">${esc(GTXT[v.v] || "")}</small></td>${rowCells(v)}</tr>`).join("")}</tbody></table></div>
