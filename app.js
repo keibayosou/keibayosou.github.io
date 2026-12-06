@@ -196,15 +196,17 @@ const App = (() => {
     ${babaCard(r)}
     ${memoCard(r)}</div>`;
   }
-  function in3Block(r) {      // 推奨5頭のうち3着以内に入る頭数の確率（2026-12-07〜）
+  function in3Block(r) {      // 推奨5頭のうち3着以内に入る頭数と、1〜3着の馬が5頭の中にいる確率（2026-12-07〜）
     const q = r.in3; if (!q) return "";
-    const ge = i => q.slice(i).reduce((x, y) => x + y, 0), P = r.in3_past;
-    const pg = i => P ? P.slice(i).reduce((x, y) => x + y, 0) : null;
-    const cell = (lab, i) => `<td>${pct(ge(i), 1)}${P ? `<br><small class="muted">過去 ${pct(pg(i), 0)}</small>` : ""}</td>`;
+    const P = r.in3_past && r.in3_past.k ? r.in3_past : null;      // 同じ頭数帯の実績（12/5・6の分は等級別の配列なので出さない）
+    const ge = (a, i) => a.slice(i).reduce((x, y) => x + y, 0);
+    const td = (v, pv) => `<td>${pct(v, 1)}${pv != null ? `<br><small class="muted">過去 ${pct(pv, 0)}</small>` : ""}</td>`;
+    const k = [td(ge(q, 1), P && ge(P.k, 1)), td(ge(q, 2), P && ge(P.k, 2)), td(q[3], P && P.k[3]), td(q[0], P && P.k[0])].join("");
+    const o = r.pos5 ? `<div style="font-weight:700;font-size:13px;margin-top:8px">着順ごとに、その馬がこの5頭の中にいる確率</div>
+      <div class="scroll"><table class="pt"><thead><tr><th>1着</th><th>2着</th><th>3着</th></tr></thead><tbody><tr>${r.pos5.map((v, i) => td(v, P && P.pos[i])).join("")}</tr></tbody></table></div>` : "";
     return `<div style="margin-top:8px"><div style="font-weight:700;font-size:13px">この5頭から3着以内に入る頭数</div>
-      <div class="scroll"><table class="pt"><thead><tr><th>1頭以上</th><th>2頭以上</th><th>3頭とも</th><th>0頭</th></tr></thead>
-      <tbody><tr>${cell("1", 1)}${cell("2", 2)}${cell("3", 3)}<td>${pct(q[0], 1)}${P ? `<br><small class="muted">過去 ${pct(P[0], 0)}</small>` : ""}</td></tr></tbody></table></div>
-      <p class="muted" style="margin:4px 0 0;font-size:11.5px">1万回のシミュで数えた確率。ちょうど1頭 ${pct(q[1], 1)}・ちょうど2頭 ${pct(q[2], 1)}。「過去」は自信${esc(r.grade)}のレースの実績（2026/1/4〜11/23）。</p></div>`;
+      <div class="scroll"><table class="pt"><thead><tr><th>1頭以上</th><th>2頭以上</th><th>3頭とも</th><th>0頭</th></tr></thead><tbody><tr>${k}</tr></tbody></table></div>${o}
+      <p class="muted" style="margin:4px 0 0;font-size:11.5px">1万回のシミュで数えた確率。ちょうど1頭 ${pct(q[1], 1)}・ちょうど2頭 ${pct(q[2], 1)}。${P ? `「過去」は${esc(P.label)}のレース${P.R.toLocaleString()}Rの実績（2026/1/4〜11/23）。` : ""}</p></div>`;
   }
   function babaCard(r) {      // 馬場レポート（参考に反映）
     const b = r.baba; if (!b) return "";
