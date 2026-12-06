@@ -125,7 +125,7 @@ const App = (() => {
       <div class="bar"><i style="width:${Math.min(100, ev * 50)}%"></i></div></div></div>`;
   }
   function evCard(r) {             // 期待値順の上位5頭（推奨馬のすぐ下）
-    if (!r.ev) return `<section class="card"><h2>期待値順の上位5頭（勝率×単勝オッズ）</h2><p class="muted" style="margin:0">単勝オッズが出てから表示します（当日朝から・発走30分前に確定）。</p></section>`;
+    if (!r.ev) return `<section class="card"><h2>期待値順の上位5頭（勝率×単勝オッズ）</h2><p class="muted" style="margin:0">単勝オッズが出てから表示します（当日朝から・発走30分前と15分前に更新）。</p></section>`;
     const hs = r.ev.order.map(u => r.horses.find(h => h.uma === u)).filter(Boolean);
     const same = r.ev.order[0] === r.horses[0].uma;
     return `<section class="card"><h2>期待値順の上位5頭（勝率×単勝オッズ）</h2>
@@ -156,9 +156,11 @@ const App = (() => {
       <div class="past">過去の回収率（2026年・この等級）${b.past}%／全体 ${b.past_all}%</div></div>`;
   }
   function raceCard(r) {
-    const stageTxt = r.stage === "30分前" ? `30分前の予想・買い目確定（${esc(r.made)}）`
-      : r.stage === "前日" ? `前日の予想（当日8:30と発走30分前に出し直します）` : `当日朝の予想（発走30分前に出し直して確定します）`;
-    const SN = { "前日": "前日", "朝": "朝", "30分前": "確定" };
+    const fin = r.stage === "15分前" || (r.stage === "30分前" && r.result);   // 12/6までは30分前が最終。15分前が取れなかったときも30分前のまま確定
+    const stageTxt = r.stage === "15分前" ? `15分前の予想・買い目確定（${esc(r.made)}）`
+      : r.stage === "30分前" ? (r.result ? `30分前の予想・買い目確定（${esc(r.made)}）` : `30分前の予想（${esc(r.made)}）・発走15分前に出し直して確定します`)
+      : r.stage === "前日" ? `前日の予想（当日8:30と発走30分前・15分前に出し直します）` : `当日朝の予想（発走30分前・15分前に出し直して確定します）`;
+    const SN = { "前日": "前日", "朝": "朝", "30分前": "30分前", "15分前": "確定" };
     const hist = (r.hist || []).length > 1 ? `<div class="muted" style="margin-top:4px;font-size:11.5px">◎の変化：${r.hist.map(([s, u]) => `${SN[s] || esc(s)} ${u}番`).join(" → ")}</div>` : "";
     const notes = (r.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("");
     const top5 = r.horses.slice(0, 5).map(h => horseLine(h, r)).join("");
@@ -178,7 +180,7 @@ const App = (() => {
         <div class="rt">${esc(r.jname)} ${r.rn}R <span style="font-weight:600">${esc(r.post)}発走</span></div>
         <div class="rs">${esc(r.title)}　${esc(r.surf)}${r.dist}m・${r.n}頭${r.going ? "・馬場 " + esc(r.going) : ""}</div>
         <div id="rclose" class="rclose" data-k="${esc(r.key)}"></div>
-        <span class="stage ${r.stage === "30分前" ? "" : "morning"}">${stageTxt}</span> <a class="howto-l" href="howto.html">予想の考え方 ›</a>${hist}${notes}
+        <span class="stage ${fin ? "" : "morning"}">${stageTxt}</span> <a class="howto-l" href="howto.html">予想の考え方 ›</a>${hist}${notes}
       </div>
       <div class="grade g${esc(r.grade)}"><span>自信</span><b>${esc(r.grade)}</b><span>${GTXT[r.grade] || ""}</span></div></div>
     </section>
