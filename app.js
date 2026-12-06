@@ -185,7 +185,7 @@ const App = (() => {
       <div class="grade g${esc(r.grade)}"><span>自信</span><b>${esc(r.grade)}</b><span>${GTXT[r.grade] || ""}</span></div></div>
     </section>
     ${resHtml}
-    <section class="card"><h2>推奨馬（シミュレーションの上位5頭）</h2>${r.ev ? `<p class="muted" style="margin:0 0 6px">期待値＝勝率×単勝オッズ${r.ev.at ? "（" + esc(r.ev.at) + "時点）" : ""}。1.00で払戻の見込みが買った額と同じ。「1位」が5頭の中で期待値が一番大きい馬（期待値◎）。期待値順の成績は収支ページの「期待値」タブで見られます。</p>` : ""}${top5}</section>
+    <section class="card"><h2>推奨馬（シミュレーションの上位5頭）</h2>${r.ev ? `<p class="muted" style="margin:0 0 6px">期待値＝勝率×単勝オッズ${r.ev.at ? "（" + esc(r.ev.at) + "時点）" : ""}。1.00で払戻の見込みが買った額と同じ。「1位」が5頭の中で期待値が一番大きい馬（期待値◎）。期待値順の成績は収支ページの「期待値」タブで見られます。</p>` : ""}${top5}${in3Block(r)}</section>
     <section class="card"><h2>おすすめの買い目（各2,000円）</h2>${r.bets.map(b => betBlock(b, res)).join("")}</section>
     <!-- 期待値順の買い目は 2026-11-30 に予想ページから外した（記録は result.ev_bets・収支ページの「期待値」タブ） -->
     </div><div class="colR">
@@ -195,6 +195,16 @@ const App = (() => {
     <section class="card course"><h2>コースの解説　${esc(r.course.title)}</h2><ul class="why">${crs}</ul></section>
     ${babaCard(r)}
     ${memoCard(r)}</div>`;
+  }
+  function in3Block(r) {      // 推奨5頭のうち3着以内に入る頭数の確率（2026-12-07〜）
+    const q = r.in3; if (!q) return "";
+    const ge = i => q.slice(i).reduce((x, y) => x + y, 0), P = r.in3_past;
+    const pg = i => P ? P.slice(i).reduce((x, y) => x + y, 0) : null;
+    const cell = (lab, i) => `<td>${pct(ge(i), 1)}${P ? `<br><small class="muted">過去 ${pct(pg(i), 0)}</small>` : ""}</td>`;
+    return `<div style="margin-top:8px"><div style="font-weight:700;font-size:13px">この5頭から3着以内に入る頭数</div>
+      <div class="scroll"><table class="pt"><thead><tr><th>1頭以上</th><th>2頭以上</th><th>3頭とも</th><th>0頭</th></tr></thead>
+      <tbody><tr>${cell("1", 1)}${cell("2", 2)}${cell("3", 3)}<td>${pct(q[0], 1)}${P ? `<br><small class="muted">過去 ${pct(P[0], 0)}</small>` : ""}</td></tr></tbody></table></div>
+      <p class="muted" style="margin:4px 0 0;font-size:11.5px">1万回のシミュで数えた確率。ちょうど1頭 ${pct(q[1], 1)}・ちょうど2頭 ${pct(q[2], 1)}。「過去」は自信${esc(r.grade)}のレースの実績（2026/1/4〜11/23）。</p></div>`;
   }
   function babaCard(r) {      // 馬場レポート（参考に反映）
     const b = r.baba; if (!b) return "";
