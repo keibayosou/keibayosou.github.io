@@ -384,7 +384,7 @@ const App = (() => {
   function histRender() {
     const el = $("hist"); if (!el || !H) return;
     const K = Object.keys(H.bet_names);
-    const head = T5M[hMode] ? `<tr><th class="l">${"{L}"}</th><th>R</th>${["◎1位", "○2位", "▲3位", "△4位", "☆5位"].map(k => `<th>${k}</th>`).join("")}</tr>`
+    const head = T5M[hMode] ? `<tr><th class="l">${"{L}"}</th><th>R</th>${["◎", "○", "▲", "△", "☆"].map(k => `<th>${k}</th>`).join("")}</tr>`
       : `<tr><th class="l">${"{L}"}</th><th>R</th>${K.map(k => `<th>${k}</th>`).join("")}<th>合計</th></tr>`;
     const ev = EVM(), headEv = head, headN = head;
     const YD = ev ? H.days.filter(d => d.e) : H.days;
@@ -405,7 +405,7 @@ const App = (() => {
       return mh + `<tr data-d="${d.d}"><td class="l">${md(d.d)}${tag([d])}<br><small class="muted">${d.v.join("・")}</small></td>${rowCells(d)}</tr>`;
     }).join("");
     const tog = `<div class="row tog" style="margin-bottom:8px">${[["pl", "収支（円）"], ["rr", "回収率"], ["fd", "着別度数"], ["w", "1着率"], ["t3", "3着以内率"]].map(([m, l]) => `<button class="btn ${hMode === m ? "" : "ghost"}" data-m="${m}">${l}</button>`).join("")}</div>
-      ${T5M[hMode] ? `<p class="muted" style="margin:0 0 6px">上位5頭着順：シミュ1〜5位の${hMode === "fd" ? "着別度数（1着-2着-3着-4着以下のレース数）" : T5M[hMode]}</p>` : ""}`;
+      ${T5M[hMode] ? `<p class="muted" style="margin:0 0 6px">${EVM() ? "期待値順（上位5頭を勝率×単勝オッズの大きい順に並べ替え）" : "ランキング（シミュの勝率の順）"}の◎〜☆の${hMode === "fd" ? "着別度数（1着-2着-3着-4着以下のレース数）" : T5M[hMode]}</p>` : ""}`;
     el.innerHTML = `
       <section class="card"><h2>2026年の通算${ev ? "（期待値）" : ""}（${md(first)}〜${md(last)}・${YD.length}日・${Y.n.toLocaleString()}R）</h2>
         <div class="kpi"><div><span>6つ合計の投資</span><b>${yen(C)}</b></div><div><span>6つ合計の払戻</span><b>${yen(R)}</b></div>
@@ -429,8 +429,8 @@ const App = (() => {
     const MK = ["◎", "○", "▲", "△", "☆"];
     const p = (c) => `${(c / n * 100).toFixed(1)}%<small class="muted"> ${c}</small>`;
     const rows = t5.map((v, i) => { const t3 = v[0] + v[1] + v[2];
-      return `<tr><td class="l" style="white-space:nowrap">${i + 1}位 ${MK[i]}</td><td>${p(v[0])}</td><td>${p(v[1])}</td><td>${p(v[2])}</td><td><b>${(t3 / n * 100).toFixed(1)}%</b></td><td class="muted">${((n - t3) / n * 100).toFixed(1)}%</td></tr>`; }).join("");
-    return `<section class="card"><h2>${title}（${n.toLocaleString()}R）</h2><div class="scroll"><table class="pt"><thead><tr><th class="l">シミュ順位</th><th>1着</th><th>2着</th><th>3着</th><th>3着以内</th><th>4着以下</th></tr></thead><tbody>${rows}</tbody></table></div>
+      return `<tr><td class="l" style="white-space:nowrap">${MK[i]}</td><td>${p(v[0])}</td><td>${p(v[1])}</td><td>${p(v[2])}</td><td><b>${(t3 / n * 100).toFixed(1)}%</b></td><td class="muted">${((n - t3) / n * 100).toFixed(1)}%</td></tr>`; }).join("");
+    return `<section class="card"><h2>${title}（${n.toLocaleString()}R）</h2><div class="scroll"><table class="pt"><thead><tr><th class="l">印</th><th>1着</th><th>2着</th><th>3着</th><th>3着以内</th><th>4着以下</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="muted">小さい数字はレース数。</p></section>`;
   }
   const sumT5 = ds => { const z = [0, 1, 2, 3, 4].map(() => [0, 0, 0]); let n = 0;
