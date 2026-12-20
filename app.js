@@ -295,8 +295,9 @@ const App = (() => {
       const rr = t.cost ? (t.ret / t.cost * 100).toFixed(1) + "%" : "—", pl = t.ret - t.cost;
       return `<tr><td class="l">${esc(k)} ${esc(names[k])}</td><td>${t.n}R</td><td>${t.hit}</td><td>${yen(t.cost)}</td><td>${yen(t.ret)}</td><td class="${pl >= 0 ? "plus" : "minus"}">${pl >= 0 ? "+" : ""}${yen(pl)}</td><td><b>${rr}</b></td><td class="muted">${PA[i] != null ? PA[i] + "%" : "—"}</td></tr>`;
     }).join("");
-    const done = D.races.filter(r => r.result && (!ev || r.result.ev_bets));
-    const kpi = `<div class="kpi"><div><span>結果が出たレース</span><b>${done.length} / ${D.races.length}R</b></div><div><span>6つ合計の投資</span><b>${yen(C)}</b></div>
+    const buyR = D.races.filter(r => r.cls !== "新馬" && r.cls !== "未出走");   // 新馬戦は買わないので日の収支から除く（2026-12-20）
+    const done = buyR.filter(r => r.result && (!ev || r.result.ev_bets));
+    const kpi = `<div class="kpi"><div><span>結果が出たレース</span><b>${done.length} / ${buyR.length}R</b></div><div><span>6つ合計の投資</span><b>${yen(C)}</b></div>
       <div><span>6つ合計の払戻</span><b>${yen(Rt)}</b></div><div><span>6つ合計の回収率</span><b>${C ? (Rt / C * 100).toFixed(1) + "%" : "—"}</b></div></div>`;
     const rr = done.map(r => { const s = r.result;
       return raceRow(ev ? [r.jname, r.rn, r.grade, r.ev.order[0], s.ev_hon_fin, s.ev_hon_ninki, s.ev_hon_odds, s.ev_bets.map(b => b.ret), r.horses[0].uma]
@@ -304,7 +305,7 @@ const App = (() => {
     $("main").innerHTML = `${modeTabs()}
       <section class="card"><h2>${md(D.date)}の収支${ev ? "（期待値）" : ""} <span class="stage" style="margin:0;padding:1px 8px">実戦</span></h2>${kpi}</section>
       <section class="card"><h2>買い方ごと</h2><div class="scroll"><table class="pt"><thead><tr><th class="l">買い方</th><th>R</th><th>的中</th><th>投資</th><th>払戻</th><th>収支</th><th>回収率</th><th>過去</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <p class="muted">「過去」は${ev ? "2026年1/4〜11/23（2,751R）" : "2026年1/4〜11/23（2,754R）"}のシミュレーションでの回収率。</p></section>
+        <p class="muted">新馬戦は買わないので含みません。「過去」は${ev ? "2026年1/4〜11/23（2,751R）" : "2026年1/4〜11/23（2,754R）"}のシミュレーションでの回収率。</p></section>
       ${(() => { const z = [0, 1, 2, 3, 4].map(() => [0, 0, 0]); done.forEach(r => ((ev ? r.result.ev_top5_fin : r.result.top5_fin) || []).forEach((f, i) => { if (f >= 1 && f <= 3) z[i][f - 1]++; })); return t5Card(z, done.length, `上位5頭着順${ev ? "（期待値順）" : ""}　${md(D.date)}`); })()}
       ${payCard(rr, true)}
       <div id="hist"></div>`;
