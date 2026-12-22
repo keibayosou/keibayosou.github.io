@@ -297,8 +297,7 @@ const App = (() => {
     }).join("");
     const buyR = D.races.filter(r => r.cls !== "新馬" && r.cls !== "未出走");   // 新馬戦は買わないので日の収支から除く（2026-12-20）
     const done = buyR.filter(r => r.result && (!ev || r.result.ev_bets));
-    const kpi = `<div class="kpi"><div><span>結果が出たレース</span><b>${done.length} / ${buyR.length}R</b></div><div><span>6つ合計の投資</span><b>${yen(C)}</b></div>
-      <div><span>6つ合計の払戻</span><b>${yen(Rt)}</b></div><div><span>6つ合計の回収率</span><b>${C ? (Rt / C * 100).toFixed(1) + "%" : "—"}</b></div></div>`;
+    const kpi = `<div class="kpi"><div><span>結果が出たレース</span><b>${done.length} / ${buyR.length}R</b></div></div>`;
     const rr = done.map(r => { const s = r.result;
       return raceRow(ev ? [r.jname, r.rn, r.grade, r.ev.order[0], s.ev_hon_fin, s.ev_hon_ninki, s.ev_hon_odds, s.ev_bets.map(b => b.ret), r.horses[0].uma]
                         : [r.jname, r.rn, r.grade, r.horses[0].uma, s.hon_fin, s.hon_ninki, s.hon_odds, s.bets.map(b => b.ret)]); }).join("");
@@ -368,12 +367,10 @@ const App = (() => {
   }
   function rowCells(s0) {     // s0: 日・開催・等級・会場のまとまり（今のタブの数字を使う）
     const s = V(s0), K = Object.keys(H.bet_names);
-    if (!s || !s.n) return `<td class="muted">—</td>` + `<td class="muted">—</td>`.repeat(T5M[hMode] ? 5 : K.length + 1);
+    if (!s || !s.n) return `<td class="muted">—</td>` + `<td class="muted">—</td>`.repeat(T5M[hMode] ? 5 : K.length);
     const nC = `<td>${s.n}</td>`;
     if (T5M[hMode]) return nC + rowT5(s);
-    let C = 0, R = 0;
-    const cs = K.map(k => { const [c, r] = s.b[k]; C += c; R += r; return cell(c, r); }).join("");
-    return nC + cs + cell(C, R).replace("<td", `<td style="font-weight:800"`);
+    return nC + K.map(k => { const [c, r] = s.b[k]; return cell(c, r); }).join("");   // 6つの合計は出さない（2026-12-22）
   }
   function groups() {   // 開催ごと：2日以内に続く日をひとまとめ（土日・3日開催）
     const G = []; let cur = null;
@@ -386,7 +383,7 @@ const App = (() => {
     const el = $("hist"); if (!el || !H) return;
     const K = Object.keys(H.bet_names);
     const head = T5M[hMode] ? `<tr><th class="l">${"{L}"}</th><th>R</th>${["◎", "○", "▲", "△", "☆"].map(k => `<th>${k}</th>`).join("")}</tr>`
-      : `<tr><th class="l">${"{L}"}</th><th>R</th>${K.map(k => `<th>${k}</th>`).join("")}<th>合計</th></tr>`;
+      : `<tr><th class="l">${"{L}"}</th><th>R</th>${K.map(k => `<th>${k}</th>`).join("")}</tr>`;
     const ev = EVM(), headEv = head, headN = head;
     const YD = ev ? H.days.filter(d => d.e) : H.days;
     const Y = V(sumDays(YD));
@@ -402,16 +399,14 @@ const App = (() => {
     const gr = G.map(g => `<tr data-d="${g[0].d}"><td class="l">${glab(g)}${tag(g)}<br><small class="muted">${[...new Set(g.flatMap(d => d.v))].join("・")}</small></td>${rowCells(sumDays(g))}</tr>`).join("");
     let lastM = "";
     const dr = H.days.slice().reverse().map(d => {
-      const m = d.d.slice(4, 6), mh = m !== lastM ? `<tr><td class="l" colspan="${K.length + 3}" style="background:var(--chip);font-weight:700">${+m}月</td></tr>` : ""; lastM = m;
+      const m = d.d.slice(4, 6), mh = m !== lastM ? `<tr><td class="l" colspan="${K.length + 2}" style="background:var(--chip);font-weight:700">${+m}月</td></tr>` : ""; lastM = m;
       return mh + `<tr data-d="${d.d}"><td class="l">${md(d.d)}${tag([d])}<br><small class="muted">${d.v.join("・")}</small></td>${rowCells(d)}</tr>`;
     }).join("");
     const tog = `<div class="row tog" style="margin-bottom:8px">${[["pl", "収支（円）"], ["rr", "回収率"], ["fd", "着別度数"], ["w", "1着率"], ["t3", "3着以内率"]].map(([m, l]) => `<button class="btn ${hMode === m ? "" : "ghost"}" data-m="${m}">${l}</button>`).join("")}</div>
       ${T5M[hMode] ? `<p class="muted" style="margin:0 0 6px">${EVM() ? "期待値順（上位5頭を勝率×単勝オッズの大きい順に並べ替え）" : "ランキング（シミュの勝率の順）"}の◎〜☆の${hMode === "fd" ? "着別度数（1着-2着-3着-4着以下のレース数）" : T5M[hMode]}</p>` : ""}`;
     el.innerHTML = `
       <section class="card"><h2>2026年の通算${ev ? "（期待値）" : ""}（${md(first)}〜${md(last)}・${YD.length}日・${Y.n.toLocaleString()}R）</h2>
-        <div class="kpi"><div><span>6つ合計の投資</span><b>${yen(C)}</b></div><div><span>6つ合計の払戻</span><b>${yen(R)}</b></div>
-        <div><span>6つ合計の収支</span><b class="${R - C >= 0 ? "plus" : "minus"}">${sign(R - C)}円</b></div><div><span>6つ合計の回収率</span><b>${(R / C * 100).toFixed(1)}%</b></div></div>
-        <div class="scroll" style="margin-top:10px"><table class="pt"><thead><tr><th class="l">買い方</th><th>的中率</th><th>投資</th><th>払戻</th><th>収支</th><th>回収率</th></tr></thead><tbody>${yr}</tbody></table></div>
+        <div class="scroll"><table class="pt"><thead><tr><th class="l">買い方</th><th>的中率</th><th>投資</th><th>払戻</th><th>収支</th><th>回収率</th></tr></thead><tbody>${yr}</tbody></table></div>
         <p class="muted">金額は円（万＝1万円）。② ◎-2〜5位（4点×500円）　③ ◎-2〜5位（6点×300円＝1,800円）　④⑤ 1〜5位のBOX（10点×200円）　⑥ 1〜5位のBOX（60点×100円＝6,000円）</p>
         <p class="muted">${live.length ? `実戦は${md(live[0].d)}から。それより前は` : ""}過去のシミュレーション（予想の作り方は本番と同じ・朝の情報まで）を、実際の払戻で計算したもの。新馬戦・障害は含みません。${ev ? "期待値は30分前のオッズが残っているレースだけ（10/24〜11/23は当日の30分前予想に残っていたオッズ）。" : ""}</p></section>
       ${ev ? evCum() : ""}
@@ -458,8 +453,7 @@ const App = (() => {
       const [c, r, h] = hv.b[k]; C += c; R += r;
       return `<tr><td class="l" style="white-space:nowrap">${esc(k)} ${esc(SHORT[k] || "")}</td><td>${h}</td><td>${c.toLocaleString()}</td><td>${r.toLocaleString()}</td><td class="${r - c >= 0 ? "plus" : "minus"}">${plain(r - c)}</td><td><b>${c ? (r / c * 100).toFixed(1) + "%" : "—"}</b></td></tr>`;
     }).join("");
-    const kpi = `<div class="kpi"><div><span>レース</span><b>${hv ? hv.n : 0}R</b></div><div><span>6つ合計の投資</span><b>${yen(C)}</b></div>
-      <div><span>6つ合計の払戻</span><b>${yen(R)}</b></div><div><span>6つ合計の回収率</span><b class="${R >= C ? "plus" : ""}">${C ? (R / C * 100).toFixed(1) + "%" : "—"}</b></div></div>`;
+    const kpi = `<div class="kpi"><div><span>レース</span><b>${hv ? hv.n : 0}R</b></div></div>`;
     const race = (ev ? rr.filter(v => v[13] != null).map(v => raceRow([v[0], v[1], v[2], v[13], v[14], v[22], v[21], v.slice(15, 21), v[3]]))
                      : rr.map(v => raceRow([v[0], v[1], v[2], v[3], v[4], v[12], v[11], v.slice(5, 11)]))).join("");
     const lab = hd.src === "実戦" ? "実戦" : "過去のシミュ";
